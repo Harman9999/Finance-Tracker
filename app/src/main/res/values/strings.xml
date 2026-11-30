@@ -5,4 +5,18 @@
     <string name="home">Home</string>
     <string name="transactions">Transactions</string>
     <string name="budget">Budget</string>
+    <string name="balance">Balance</string>
+    <string name="currBalance">$0</string>
+    <string name="shopping">Shopping</string>
+    <string name="currShopping">$0</string>
+    <string name="currEntertainment">$0</string>
+    <string name="entertainmentTxt">Entertainment</string>
+    <string name="transportationtxt">Transport</string>
+    <string name="transportBalance">$0</string>
+    <string name="healthTxt">Health</string>
+    <string name="healthBalance">$0</string>
+    <string name="subscriptionsTxt">Subscriptions</string>
+    <string name="subBalance">$0</string>
+    <string name="otherTxt">Other</string>
+    <string name="otherBalance">$0</string>
 </resources>
