@@ -13,7 +13,7 @@ import java.util.Locale;
 public class TransactionStore extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "finance_tracker.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int VERSION = 1;
 
     private static final String TABLE_NAME = "transactions";
     private static final String ID = "_id";
@@ -23,17 +23,18 @@ public class TransactionStore extends SQLiteOpenHelper {
     public static final String CATEGORY = "category";
 
     public TransactionStore(Context context) {
-        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        super(context, DATABASE_NAME, null, VERSION);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE " + TABLE_NAME + " (" +
-                ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                NAME + " TEXT NOT NULL, " +
-                AMOUNT_CENTS + " INTEGER NOT NULL, " +
-                CATEGORY + " TEXT NOT NULL)");
-    }
+        String createTable = String.format("CREATE TABLE %s(" +
+                "%s INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "%s DOUBLE NOT NULL," +
+                "%s DOUBLE NOT NULL," +
+                "%s FLOAT NOT NULL);", TABLE_NAME, ID, NAME, AMOUNT_CENTS, CATEGORY);
+        db.execSQL(createTable);
+}
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
@@ -41,17 +42,19 @@ public class TransactionStore extends SQLiteOpenHelper {
         onCreate(db);
     }
 
-    public long addTransaction(String name, long amountCents, String category) {
-        ContentValues values = new ContentValues();
-        values.put(NAME, name);
-        values.put(AMOUNT_CENTS, amountCents);
-        values.put(CATEGORY, category);
-
-        return getWritableDatabase().insert(TABLE_NAME, null, values);
+    public long addTransaction(/*String name, long amountCents, String category*/ContentValues contentValues) {
+//        ContentValues values = new ContentValues();
+//        values.put(NAME, name);
+//        values.put(AMOUNT_CENTS, amountCents);
+//        values.put(CATEGORY, category);
+//        return getWritableDatabase().insert(TABLE_NAME, null, values);
+        SQLiteDatabase database = getWritableDatabase();
+        return database.insert(TABLE_NAME, null, contentValues);
     }
 
-    public Cursor getAllTransactions() {
-        return getReadableDatabase().query(
+    public Cursor getAll() {
+        SQLiteDatabase database = getWritableDatabase();
+        return database.query(
                 TABLE_NAME,
                 null,
                 null,

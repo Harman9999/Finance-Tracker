@@ -1,5 +1,6 @@
 package com.example.financetracker;
 
+import android.content.ContentValues;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -25,7 +26,8 @@ public class Transactions extends Fragment {
     private EditText amountInput;
     private Spinner categorySpinner;
     private LinearLayout transactionList;
-    private TransactionStore store;
+    private LinearLayout transactionDel;
+    private TransactionStore db;
 
     public Transactions() {
         // Required empty constructor.
@@ -46,17 +48,10 @@ public class Transactions extends Fragment {
         amountInput = view.findViewById(R.id.transactionAmount);
         categorySpinner = view.findViewById(R.id.categorySpinner);
         transactionList = view.findViewById(R.id.transactionList);
+        //transactionDel = view.findViewById(R.id.transactionDel);
         Button addButton = view.findViewById(R.id.addTransactionButton);
 
-        store = new TransactionStore(requireContext());
-
-        // Show the same categories that appear on the Home page.
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                requireContext(),
-                R.array.transaction_categories,
-                android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        categorySpinner.setAdapter(adapter);
+        db = new TransactionStore(requireContext());
 
         addButton.setOnClickListener(v -> addTransaction());
         showTransactions();
@@ -65,50 +60,54 @@ public class Transactions extends Fragment {
     private void addTransaction() {
         String name = nameInput.getText().toString().trim();
         String amountText = amountInput.getText().toString().trim();
+        if(!(name.isEmpty() || amountText.isEmpty())){
+            double num = Double.parseDouble(amountText);
 
-        if (name.isEmpty()) {
+            String check = "";
+            boolean invalidDecimal = false;
+            if(amountText.contains(".")){
+                check = amountText.substring(amountText.indexOf(".") + 1);
+                invalidDecimal = check.length() > 2 ;
+            }
+
+            if(invalidDecimal) {
+                amountInput.setError("Enter a cost with up to 2 decimal places");
+                return;
+            }
+
+            if (num <= 0) {
+                amountInput.setError("Cost must be greater than zero");
+                return;
+            }
+
+            String category = categorySpinner.getSelectedItem().toString();
+            ContentValues values = new ContentValues();
+            values.put(TransactionStore.NAME, name);
+            values.put(TransactionStore.AMOUNT_CENTS, Math.round(num * 100));
+            values.put(TransactionStore.CATEGORY, category);
+            db.addTransaction(values);
+
+            nameInput.setText("");
+            amountInput.setText("");
+            categorySpinner.setSelection(0);
+
+            showTransactions();
+            Toast.makeText(requireContext(), "Transaction added",
+                    Toast.LENGTH_SHORT).show();
+        }
+        else if(name.isEmpty()){
             nameInput.setError("Enter a transaction name");
             return;
-        }
-
-        long amountCents;
-        try {
-            // Convert dollars to cents before saving.
-            amountCents = new BigDecimal(amountText)
-                    .movePointRight(2)
-                    .longValueExact();
-        } catch (NumberFormatException | ArithmeticException e) {
-            amountInput.setError("Enter a cost with up to 2 decimal places");
+        }else{
+            amountInput.setError("Enter a transaction amount");
             return;
         }
-
-        if (amountCents <= 0) {
-            amountInput.setError("Cost must be greater than zero");
-            return;
-        }
-
-        String category = categorySpinner.getSelectedItem().toString();
-        long rowId = store.addTransaction(name, amountCents, category);
-
-        if (rowId == -1) {
-            Toast.makeText(requireContext(), "Could not save transaction",
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        nameInput.setText("");
-        amountInput.setText("");
-        categorySpinner.setSelection(0);
-
-        showTransactions();
-        Toast.makeText(requireContext(), "Transaction added",
-                Toast.LENGTH_SHORT).show();
     }
 
     private void showTransactions() {
         transactionList.removeAllViews();
 
-        try (Cursor cursor = store.getAllTransactions()) {
+        try (Cursor cursor = db.getAll()) {
             int nameColumn = cursor.getColumnIndexOrThrow(TransactionStore.NAME);
             int amountColumn = cursor.getColumnIndexOrThrow(TransactionStore.AMOUNT_CENTS);
             int categoryColumn = cursor.getColumnIndexOrThrow(TransactionStore.CATEGORY);
@@ -126,6 +125,7 @@ public class Transactions extends Fragment {
                 String category = cursor.getString(categoryColumn);
 
                 TextView row = new TextView(requireContext());
+                View view = getLayoutInflater().inflate(R.layout.transaction_item, transactionList, false);
                 row.setText(getString(
                         R.string.transaction_row,
                         name,
@@ -133,14 +133,18 @@ public class Transactions extends Fragment {
                         TransactionStore.formatAmount(amountCents)));
                 row.setTextSize(16);
                 row.setPadding(0, 16, 0, 16);
+                Button delete = new Button(requireContext());
+                delete.setText("Delete");
+                delete.setMinimumWidth(0);
                 transactionList.addView(row);
+                transactionList.addView(delete);
             }
         }
     }
 
     @Override
     public void onDestroyView() {
-        store.close();
+        db.close();
         super.onDestroyView();
     }
 }

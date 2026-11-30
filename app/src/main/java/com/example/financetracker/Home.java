@@ -53,7 +53,7 @@ public class Home extends Fragment {
 
         TransactionStore store = new TransactionStore(requireContext());
 
-        try (Cursor cursor = store.getAllTransactions()) {
+        try (Cursor cursor = store.getAll()) {
             int amountColumn = cursor.getColumnIndexOrThrow(TransactionStore.AMOUNT_CENTS);
             int categoryColumn = cursor.getColumnIndexOrThrow(TransactionStore.CATEGORY);
 
