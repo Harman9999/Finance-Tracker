@@ -1,64 +1,146 @@
 package com.example.financetracker;
 
+import android.database.Cursor;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link Transactions#newInstance} factory method to
- * create an instance of this fragment.
- */
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+import java.math.BigDecimal;
+
 public class Transactions extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
+    private EditText nameInput;
+    private EditText amountInput;
+    private Spinner categorySpinner;
+    private LinearLayout transactionList;
+    private TransactionStore store;
 
     public Transactions() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment Transactions.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static Transactions newInstance(String param1, String param2) {
-        Transactions fragment = new Transactions();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
+        // Required empty constructor.
     }
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             ViewGroup container,
+                             Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_transactions, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        nameInput = view.findViewById(R.id.transactionName);
+        amountInput = view.findViewById(R.id.transactionAmount);
+        categorySpinner = view.findViewById(R.id.categorySpinner);
+        transactionList = view.findViewById(R.id.transactionList);
+        Button addButton = view.findViewById(R.id.addTransactionButton);
+
+        store = new TransactionStore(requireContext());
+
+        // Show the same categories that appear on the Home page.
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                requireContext(),
+                R.array.transaction_categories,
+                android.R.layout.simple_spinner_item);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        categorySpinner.setAdapter(adapter);
+
+        addButton.setOnClickListener(v -> addTransaction());
+        showTransactions();
+    }
+
+    private void addTransaction() {
+        String name = nameInput.getText().toString().trim();
+        String amountText = amountInput.getText().toString().trim();
+
+        if (name.isEmpty()) {
+            nameInput.setError("Enter a transaction name");
+            return;
+        }
+
+        long amountCents;
+        try {
+            // Convert dollars to cents before saving.
+            amountCents = new BigDecimal(amountText)
+                    .movePointRight(2)
+                    .longValueExact();
+        } catch (NumberFormatException | ArithmeticException e) {
+            amountInput.setError("Enter a cost with up to 2 decimal places");
+            return;
+        }
+
+        if (amountCents <= 0) {
+            amountInput.setError("Cost must be greater than zero");
+            return;
+        }
+
+        String category = categorySpinner.getSelectedItem().toString();
+        long rowId = store.addTransaction(name, amountCents, category);
+
+        if (rowId == -1) {
+            Toast.makeText(requireContext(), "Could not save transaction",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        nameInput.setText("");
+        amountInput.setText("");
+        categorySpinner.setSelection(0);
+
+        showTransactions();
+        Toast.makeText(requireContext(), "Transaction added",
+                Toast.LENGTH_SHORT).show();
+    }
+
+    private void showTransactions() {
+        transactionList.removeAllViews();
+
+        try (Cursor cursor = store.getAllTransactions()) {
+            int nameColumn = cursor.getColumnIndexOrThrow(TransactionStore.NAME);
+            int amountColumn = cursor.getColumnIndexOrThrow(TransactionStore.AMOUNT_CENTS);
+            int categoryColumn = cursor.getColumnIndexOrThrow(TransactionStore.CATEGORY);
+
+            if (cursor.getCount() == 0) {
+                TextView emptyMessage = new TextView(requireContext());
+                emptyMessage.setText(R.string.no_transactions_yet);
+                transactionList.addView(emptyMessage);
+                return;
+            }
+
+            while (cursor.moveToNext()) {
+                String name = cursor.getString(nameColumn);
+                long amountCents = cursor.getLong(amountColumn);
+                String category = cursor.getString(categoryColumn);
+
+                TextView row = new TextView(requireContext());
+                row.setText(getString(
+                        R.string.transaction_row,
+                        name,
+                        category,
+                        TransactionStore.formatAmount(amountCents)));
+                row.setTextSize(16);
+                row.setPadding(0, 16, 0, 16);
+                transactionList.addView(row);
+            }
         }
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_transactions, container, false);
+    public void onDestroyView() {
+        store.close();
+        super.onDestroyView();
     }
 }

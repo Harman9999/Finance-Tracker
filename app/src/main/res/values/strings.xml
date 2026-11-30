@@ -19,4 +19,19 @@
     <string name="subBalance">$0</string>
     <string name="otherTxt">Other</string>
     <string name="otherBalance">$0</string>
+    <string name="add_transaction_title">Add a transaction</string>
+    <string name="transaction_name_hint">Transaction name</string>
+    <string name="transaction_cost_hint">Cost, such as 4.50</string>
+    <string name="add_transaction_button">Add transaction</string>
+    <string name="your_transactions">Your transactions</string>
+    <string name="no_transactions_yet">No transactions yet</string>
+    <string name="transaction_row">%1$s\n%2$s  •  %3$s</string>
+    <string-array name="transaction_categories">
+        <item>Shopping</item>
+        <item>Entertainment</item>
+        <item>Transport</item>
+        <item>Health</item>
+        <item>Subscriptions</item>
+        <item>Other</item>
+    </string-array>
 </resources>
