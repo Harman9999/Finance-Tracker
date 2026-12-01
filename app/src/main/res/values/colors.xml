@@ -2,4 +2,10 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="category_shopping">#4F46E5</color>
+    <color name="category_entertainment">#EC4899</color>
+    <color name="category_transport">#0EA5E9</color>
+    <color name="category_health">#10B981</color>
+    <color name="category_subscriptions">#F59E0B</color>
+    <color name="category_other">#8B5CF6</color>
 </resources>

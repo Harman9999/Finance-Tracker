@@ -32,6 +32,11 @@
                 android:text="@string/currBalance"
                 android:textSize="20sp"
                 android:paddingBottom="30dp"/>
+            <com.github.mikephil.charting.charts.PieChart
+                android:id="@+id/spendingChart"
+                android:layout_width="260dp"
+                android:layout_height="240dp"
+                android:layout_marginBottom="24dp" />
             <TextView
                 android:id="@+id/incomeBalanceTxt"
                 android:layout_width="wrap_content"

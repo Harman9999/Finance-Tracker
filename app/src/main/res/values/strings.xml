@@ -38,4 +38,7 @@
         <item>Income</item>
         <item>Other</item>
     </string-array>
+
+    <string name="total_spent_label">Total Spent</string>
+    <string name="chart_empty_state">No spending yet</string>
 </resources>
