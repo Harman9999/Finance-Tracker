@@ -16,7 +16,7 @@ public class TransactionStore extends SQLiteOpenHelper {
     private static final int VERSION = 1;
 
     private static final String TABLE_NAME = "transactions";
-    private static final String ID = "_id";
+    public static final String ID = "_id";
 
     public static final String NAME = "name";
     public static final String AMOUNT_CENTS = "amount_cents";
@@ -67,5 +67,10 @@ public class TransactionStore extends SQLiteOpenHelper {
     public static String formatAmount(long cents) {
         NumberFormat moneyFormat = NumberFormat.getCurrencyInstance(Locale.US);
         return moneyFormat.format(BigDecimal.valueOf(cents, 2));
+    }
+
+    public void deleteTransactions(long id){
+        SQLiteDatabase database = getWritableDatabase();
+        database.delete(TABLE_NAME, ID + "=" + id, null);
     }
 }

@@ -6,8 +6,8 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
@@ -18,7 +18,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import java.math.BigDecimal;
+import java.util.ArrayList;
 
 public class Transactions extends Fragment {
 
@@ -26,7 +26,8 @@ public class Transactions extends Fragment {
     private EditText amountInput;
     private Spinner categorySpinner;
     private LinearLayout transactionList;
-    private LinearLayout transactionDel;
+    private final ArrayList<CheckBox> checkBoxCounter = new ArrayList<>();
+    private final ArrayList<Long> idCounter = new ArrayList<>();
     private TransactionStore db;
 
     public Transactions() {
@@ -37,7 +38,8 @@ public class Transactions extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container,
                              Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_transactions, container, false);
+        View view = inflater.inflate(R.layout.fragment_transactions, container, false);
+        return view;
     }
 
     @Override
@@ -48,12 +50,14 @@ public class Transactions extends Fragment {
         amountInput = view.findViewById(R.id.transactionAmount);
         categorySpinner = view.findViewById(R.id.categorySpinner);
         transactionList = view.findViewById(R.id.transactionList);
-        //transactionDel = view.findViewById(R.id.transactionDel);
         Button addButton = view.findViewById(R.id.addTransactionButton);
+        Button del = view.findViewById(R.id.deleteBtn);
 
-        db = new TransactionStore(requireContext());
+        db = new TransactionStore(getContext());
 
         addButton.setOnClickListener(v -> addTransaction());
+        del.setOnClickListener(v -> deleteTransactions());
+
         showTransactions();
     }
 
@@ -92,7 +96,7 @@ public class Transactions extends Fragment {
             categorySpinner.setSelection(0);
 
             showTransactions();
-            Toast.makeText(requireContext(), "Transaction added",
+            Toast.makeText(getContext(), "Transaction added",
                     Toast.LENGTH_SHORT).show();
         }
         else if(name.isEmpty()){
@@ -106,45 +110,49 @@ public class Transactions extends Fragment {
 
     private void showTransactions() {
         transactionList.removeAllViews();
+        checkBoxCounter.clear();
+        idCounter.clear();
 
         try (Cursor cursor = db.getAll()) {
+            int idColumn = cursor.getColumnIndexOrThrow(TransactionStore.ID);
             int nameColumn = cursor.getColumnIndexOrThrow(TransactionStore.NAME);
             int amountColumn = cursor.getColumnIndexOrThrow(TransactionStore.AMOUNT_CENTS);
             int categoryColumn = cursor.getColumnIndexOrThrow(TransactionStore.CATEGORY);
 
             if (cursor.getCount() == 0) {
-                TextView emptyMessage = new TextView(requireContext());
+                TextView emptyMessage = new TextView(getContext());
                 emptyMessage.setText(R.string.no_transactions_yet);
                 transactionList.addView(emptyMessage);
                 return;
             }
 
             while (cursor.moveToNext()) {
+                long id = cursor.getLong(idColumn);
                 String name = cursor.getString(nameColumn);
                 long amountCents = cursor.getLong(amountColumn);
                 String category = cursor.getString(categoryColumn);
 
-                TextView row = new TextView(requireContext());
-                View view = getLayoutInflater().inflate(R.layout.transaction_item, transactionList, false);
+                CheckBox row = new CheckBox(getContext());
+                //View view = getLayoutInflater().inflate(R.layout.transaction_item, transactionList, false);
                 row.setText(getString(
                         R.string.transaction_row,
                         name,
                         category,
                         TransactionStore.formatAmount(amountCents)));
                 row.setTextSize(16);
-                row.setPadding(0, 16, 0, 16);
-                Button delete = new Button(requireContext());
-                delete.setText("Delete");
-                delete.setMinimumWidth(0);
+                row.setPadding(40, 16, 0, 16);
+                checkBoxCounter.add(row);
+                idCounter.add(id);
                 transactionList.addView(row);
-                transactionList.addView(delete);
             }
         }
     }
-
-    @Override
-    public void onDestroyView() {
-        db.close();
-        super.onDestroyView();
+    private void deleteTransactions(){
+        for(int i = 0; i < checkBoxCounter.size(); i++){
+            if(checkBoxCounter.get(i).isChecked()){
+                db.deleteTransactions(idCounter.get(i));
+            }
+        }
+        showTransactions();
     }
 }

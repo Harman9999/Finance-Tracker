@@ -20,7 +20,8 @@ public class Home extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container,
                              Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_home, container, false);
+        View view = inflater.inflate(R.layout.fragment_home, container, false);
+        return view;
     }
 
     @Override
@@ -51,7 +52,7 @@ public class Home extends Fragment {
         long[] categoryTotals = new long[categories.length];
         long totalSpent = 0;
 
-        TransactionStore store = new TransactionStore(requireContext());
+        TransactionStore store = new TransactionStore(getContext());
 
         try (Cursor cursor = store.getAll()) {
             int amountColumn = cursor.getColumnIndexOrThrow(TransactionStore.AMOUNT_CENTS);
@@ -71,8 +72,6 @@ public class Home extends Fragment {
                 }
             }
         }
-
-        store.close();
 
         for (int i = 0; i < amountViewIds.length; i++) {
             TextView amountView = view.findViewById(amountViewIds[i]);
