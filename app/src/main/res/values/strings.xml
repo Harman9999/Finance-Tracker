@@ -4,7 +4,6 @@
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="home">Home</string>
     <string name="transactions">Transactions</string>
-    <string name="budget">Budget</string>
     <string name="balance">Balance</string>
     <string name="currBalance">$0</string>
     <string name="shopping">Shopping</string>
@@ -29,6 +28,20 @@
     <string name="delete_transactions">Delete Transactions</string>
     <string name="income">Income</string>
     <string name="currIncome">$0</string>
+    <string name="goals">Goals</string>
+    <string name="add_goal_title">Add a savings goal</string>
+    <string name="goal_name_hint">Goal name, such as New laptop</string>
+    <string name="goal_target_hint">Target amount, such as 500</string>
+    <string name="add_goal_button">Add goal</string>
+    <string name="your_goals">Your goals</string>
+    <string name="goal_tap_hint">Tap a goal to add money or delete it.</string>
+    <string name="no_goals_yet">No goals yet</string>
+    <string name="goal_row">%1$s\n$%2$.2f / $%3$.2f  (%4$d%%)</string>
+    <string name="add_money_title">Add money to this goal</string>
+    <string name="goal_amount_hint">Amount, such as 20</string>
+    <string name="add">Add</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
     <string-array name="transaction_categories">
         <item>Shopping</item>
         <item>Entertainment</item>

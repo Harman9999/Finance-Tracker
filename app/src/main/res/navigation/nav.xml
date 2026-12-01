@@ -11,13 +11,13 @@
         android:label="fragment_home"
         tools:layout="@layout/fragment_home" />
     <fragment
-        android:id="@+id/budget"
-        android:name="com.example.financetracker.Budget"
-        android:label="fragment_budget"
-        tools:layout="@layout/fragment_budget" />
-    <fragment
         android:id="@+id/transactions"
         android:name="com.example.financetracker.Transactions"
         android:label="fragment_transactions"
         tools:layout="@layout/fragment_transactions" />
+    <fragment
+        android:id="@+id/goals"
+        android:name="com.example.financetracker.Goals"
+        android:label="fragment_goals"
+        tools:layout="@layout/fragment_goals" />
 </navigation>

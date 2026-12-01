@@ -11,8 +11,8 @@
         android:title="@string/transactions"
         />
     <item
-        android:id="@+id/budget"
-        android:icon="@drawable/icon_budget"
-        android:title="@string/budget"
+        android:id="@+id/goals"
+        android:icon="@drawable/icon_goals"
+        android:title="@string/goals"
         />
 </menu>
