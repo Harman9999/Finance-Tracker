@@ -44,9 +44,6 @@ public class Home extends Fragment {
 
     private void updateAmounts() {
         View view = getView();
-        if (view == null) {
-            return;
-        }
 
         String[] categories =
                 getResources().getStringArray(R.array.transaction_categories);
@@ -118,17 +115,10 @@ public class Home extends Fragment {
         List<Integer> colors = new ArrayList<>();
 
         for (int i = 0; i < categories.length; i++) {
-
             if (!categories[i].equals("Income") && categoryTotals[i] > 0) {
                 entries.add(new PieEntry(categoryTotals[i], categories[i]));
                 colors.add(ContextCompat.getColor(requireContext(), colorIds[i]));
             }
-        }
-
-        if (entries.isEmpty()) {
-            chart.clear();
-            chart.setNoDataText(getString(R.string.chart_empty_state));
-            return;
         }
 
         PieDataSet dataSet = new PieDataSet(entries, "");

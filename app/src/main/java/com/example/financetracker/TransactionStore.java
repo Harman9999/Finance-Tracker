@@ -42,12 +42,7 @@ public class TransactionStore extends SQLiteOpenHelper {
         onCreate(db);
     }
 
-    public long addTransaction(/*String name, long amountCents, String category*/ContentValues contentValues) {
-//        ContentValues values = new ContentValues();
-//        values.put(NAME, name);
-//        values.put(AMOUNT_CENTS, amountCents);
-//        values.put(CATEGORY, category);
-//        return getWritableDatabase().insert(TABLE_NAME, null, values);
+    public long addTransaction(ContentValues contentValues) {
         SQLiteDatabase database = getWritableDatabase();
         return database.insert(TABLE_NAME, null, contentValues);
     }

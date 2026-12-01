@@ -101,10 +101,8 @@ public class Transactions extends Fragment {
         }
         else if(name.isEmpty()){
             nameInput.setError("Enter a transaction name");
-            return;
         }else{
             amountInput.setError("Enter a transaction amount");
-            return;
         }
     }
 
