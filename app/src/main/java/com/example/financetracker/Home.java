@@ -46,11 +46,13 @@ public class Home extends Fragment {
                 R.id.transportBalance,
                 R.id.healthBalance,
                 R.id.subBalance,
+                R.id.incomeBalance,
                 R.id.otherBalance
         };
 
         long[] categoryTotals = new long[categories.length];
         long totalSpent = 0;
+        long income = 0;
 
         TransactionStore store = new TransactionStore(getContext());
 
@@ -61,8 +63,11 @@ public class Home extends Fragment {
             while (cursor.moveToNext()) {
                 long amountCents = cursor.getLong(amountColumn);
                 String category = cursor.getString(categoryColumn);
-
-                totalSpent += amountCents;
+                if(category.equals("Income")){
+                    income += amountCents;
+                }else{
+                    totalSpent += amountCents;
+                }
 
                 for (int i = 0; i < categories.length; i++) {
                     if (categories[i].equals(category)) {
@@ -79,6 +84,6 @@ public class Home extends Fragment {
         }
 
         TextView balanceView = view.findViewById(R.id.balanceAmount);
-        balanceView.setText(TransactionStore.formatAmount(-totalSpent));
+        balanceView.setText(TransactionStore.formatAmount(income-totalSpent));
     }
 }

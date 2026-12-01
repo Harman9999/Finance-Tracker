@@ -27,12 +27,15 @@
     <string name="no_transactions_yet">No transactions yet</string>
     <string name="transaction_row">%1$s\n%2$s  •  %3$s</string>
     <string name="delete_transactions">Delete Transactions</string>
+    <string name="income">Income</string>
+    <string name="currIncome">$0</string>
     <string-array name="transaction_categories">
         <item>Shopping</item>
         <item>Entertainment</item>
         <item>Transport</item>
         <item>Health</item>
         <item>Subscriptions</item>
+        <item>Income</item>
         <item>Other</item>
     </string-array>
 </resources>

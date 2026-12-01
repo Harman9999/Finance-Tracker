@@ -31,7 +31,18 @@
                 android:layout_height="wrap_content"
                 android:text="@string/currBalance"
                 android:textSize="20sp"
-                android:paddingBottom="50dp"/>
+                android:paddingBottom="30dp"/>
+            <TextView
+                android:id="@+id/incomeBalanceTxt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/income"/>
+            <TextView
+                android:id="@+id/incomeBalance"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/currIncome"
+                android:layout_marginBottom="15dp"/>
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
