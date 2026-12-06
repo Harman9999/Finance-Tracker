@@ -6,7 +6,7 @@ Developed by Harmandeep Singh, Arman Bance, Ryan Johnson, and Hitarth Sharma.
 
 ## Requirements:
 
-There are no specific hardware requirements, and it should work on all Android devices.
+- API level 29+
 
 ## App Functionalities:
 ### Home Page 
