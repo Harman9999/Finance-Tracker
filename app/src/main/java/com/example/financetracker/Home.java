@@ -99,6 +99,9 @@ public class Home extends Fragment {
         updateChart(view, categories, categoryTotals, totalSpent);
     }
 
+    // uses a third-party tool called MPAndroidChart
+    // found at https://github.com/PhilJay/MPAndroidChart
+    // more documentation at https://github.com/PhilJay/MPAndroidChart/wiki
     private void updateChart(View view, String[] categories, long[] categoryTotals, long totalSpent) {
         PieChart chart = view.findViewById(R.id.spendingChart);
         int[] colorIds = {
