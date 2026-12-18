@@ -1,7 +1,7 @@
 # Finance Tracker 
 Developed by Harmandeep Singh, Arman Bance, Ryan Johnson, and Hitarth Sharma.
 
-- APK & Video: <a href="https://drive.google.com/drive/folders/1mxUYoUMbm5AmbZgnmqNADAySGfxn6s7P?usp=sharing">link</a>
+- APK & Video: <a href="https://drive.google.com/drive/folders/1uBTQJQM55U0yasRD8trKN-46S5_REZTL?usp=sharing" target="_blank">link</a>
 
 ## Requirements:
 
